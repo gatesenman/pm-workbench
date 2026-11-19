@@ -8,7 +8,7 @@
 
 *新手引导 / Onboarding*
 
-![桌面窗口](src/pm-workbench/docs/screenshots/electron-window-1.4.1.png)
+![桌面窗口](docs/screenshots/electron-window-1.4.1.png)
 
 *桌面窗口 / Desktop window*
 
@@ -35,22 +35,20 @@
 
 ## 从源码运行
 
-源码在 `src/pm-workbench/`。本仓库不包含安装包。
+源码在仓库根目录。本仓库不包含安装包。
 
 ```bash
-cd src/pm-workbench
 npm install
 npm run dev          # Web：http://localhost:5173
 npm run build && npm start   # Electron 桌面版
 npm test
 ```
-
 便携版数据在 exe 同目录 `PMWorkbench-data/`；安装版在 `%APPDATA%/PMWorkbench`。
 
 ## 文档
 
-- [源码 README](src/pm-workbench/README.md)
-- [docs 目录](src/pm-workbench/docs/)
+- [源码 README](README.original.md)
+- [docs 目录](docs/)
 
 ---
 
@@ -66,7 +64,7 @@ npm test
 
 *新手引导 / Onboarding*
 
-![Desktop window](src/pm-workbench/docs/screenshots/electron-window-1.4.1.png)
+![Desktop window](docs/screenshots/electron-window-1.4.1.png)
 
 *桌面窗口 / Desktop window*
 
@@ -93,20 +91,18 @@ npm test
 
 ## Getting started
 
-Source is under `src/pm-workbench/`. This repository does not include installers.
+Source is at the repository root. This repository does not include installers.
 
 ```bash
-cd src/pm-workbench
 npm install
 npm run dev          # Web: http://localhost:5173
 npm run build && npm start   # Electron desktop
 npm test
 ```
-
 Portable builds store data next to the exe in `PMWorkbench-data/`; installed builds use `%APPDATA%/PMWorkbench`.
 
 ## Documentation
 
-- [源码 README](src/pm-workbench/README.md)
-- [docs 目录](src/pm-workbench/docs/)
+- [源码 README](README.original.md)
+- [docs 目录](docs/)
 
