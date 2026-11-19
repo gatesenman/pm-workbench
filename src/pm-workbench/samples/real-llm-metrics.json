@@ -1,0 +1,6 @@
+{
+ "model": "deepseek-chat",
+ "baseUrl": "https://api.deepseek.com",
+ "runAt": "2026-10-15T01:02:34.562Z",
+ "projects": []
+}

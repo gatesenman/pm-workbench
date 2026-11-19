@@ -1,0 +1,9 @@
+{
+  "name": "团队周报助手",
+  "modes": ["llm", "llm", "llm", "llm", "llm", "llm"],
+  "hasMetricDef": true,
+  "hasRiskOwner": true,
+  "deepseek": "HTTP 200",
+  "note": "SM-01..05 passed; SM-06 meeting-pack click raced with concurrent packaging",
+  "at": "2026-10-19T18:58:00+08:00"
+}

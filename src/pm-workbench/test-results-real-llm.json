@@ -1,0 +1,12 @@
+[
+ {
+  "id": "RL-01",
+  "pass": false,
+  "msg": "密钥经 safeStorage 加密保存于主进程，localStorage/界面无明文"
+ },
+ {
+  "id": "CRASH",
+  "pass": false,
+  "msg": "page.waitForFunction: Timeout 30000ms exceeded."
+ }
+]

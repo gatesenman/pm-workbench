@@ -1,0 +1,71 @@
+{
+  "name": "pm-workbench",
+  "productName": "PMWorkbench",
+  "version": "1.7.0",
+  "description": "PM 专属工作台 - AI 多智能体产品经理全流程方案",
+  "main": "electron/main.cjs",
+  "author": "PMWorkbench",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "start": "electron .",
+    "test": "node scripts/e2e.mjs",
+    "dist:win": "vite build && electron-builder --win portable nsis --x64",
+    "test:electron": "node scripts/e2e-electron.mjs",
+    "icon": "node scripts/make-icon.mjs",
+    "test:real": "node scripts/e2e-real-llm.mjs"
+  },
+  "build": {
+    "appId": "com.grokbot.pmworkbench",
+    "productName": "PMWorkbench",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "portable": {
+      "artifactName": "PMWorkbench-Portable-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PMWorkbench-Setup-${version}.exe",
+      "shortcutName": "PM 专属工作台",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    }
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "jsonrepair": "^3.15.0",
+    "lucide-react": "^1.57.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "playwright": "1.64",
+    "png-to-ico": "^3.0.2",
+    "vite": "^5.4.21"
+  }
+}

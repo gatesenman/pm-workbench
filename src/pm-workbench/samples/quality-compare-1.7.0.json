@@ -1,0 +1,50 @@
+{
+ "中小学作业批改小程序": {
+  "plan": {
+   "before": 78,
+   "after": 82
+  },
+  "story": {
+   "before": 72,
+   "after": 82
+  },
+  "design": {
+   "before": 78,
+   "after": 82
+  },
+  "dev": {
+   "before": 78,
+   "after": 78
+  },
+  "test": {
+   "before": 82,
+   "after": 82
+  },
+  "avg_before": 77.6,
+  "avg_after": 81.2
+ },
+ "跨境电商订单与库存管理后台": {
+  "plan": {
+   "before": 78,
+   "after": 82
+  },
+  "story": {
+   "before": 68,
+   "after": 82
+  },
+  "design": {
+   "before": 82,
+   "after": 82
+  },
+  "dev": {
+   "before": 78,
+   "after": 82
+  },
+  "test": {
+   "before": 82,
+   "after": 82
+  },
+  "avg_before": 77.6,
+  "avg_after": 82
+ }
+}
