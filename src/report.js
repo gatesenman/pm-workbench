@@ -1,6 +1,7 @@
 import { AGENTS, evaluate } from './agents.js';
 import { renderMd } from './md.js';
 import { wireframeSvg } from './wireframe.js';
+const escHtml = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('zh-CN', { hour12: false }) : '—');
 
 export function buildReportMd(p) {
@@ -16,7 +17,7 @@ export function buildReportMd(p) {
 export function buildReportHtml(p) {
   const pages = Object.fromEntries((p.outputs.design?.data?.pages || []).map((x) => [x.id, x]));
   const body = renderMd(buildReportMd(p), { wire: (id) => (pages[id] ? wireframeSvg(pages[id], p.name) : '') });
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${p.name} · 项目全流程报告</title><style>
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escHtml(p.name)} · 项目全流程报告</title><style>
 body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;max-width:1000px;margin:30px auto;padding:0 24px;color:#1d2330;line-height:1.7;font-size:14px}
 h1{border-bottom:2px solid #6c8cff;padding-bottom:6px;margin-top:36px}h2{color:#4a6cf7;margin-top:24px}table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0;page-break-inside:auto}
 th,td{border:1px solid #d5dae3;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f1f3f8}pre{background:#f5f6f9;padding:10px;border-radius:6px;font-size:12px;overflow:auto}
@@ -61,7 +62,7 @@ export function buildMeetingPackMd(p) {
 
 export function buildMeetingPackHtml(p) {
   const body = renderMd(buildMeetingPackMd(p), {});
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${p.name} · 上会包</title><style>
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escHtml(p.name)} · 上会包</title><style>
 body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;max-width:960px;margin:28px auto;padding:0 22px;color:#1d2330;line-height:1.7;font-size:14px}
 h1{border-bottom:2px solid #6c8cff;padding-bottom:6px;margin-top:32px}h2{color:#4a6cf7;margin-top:22px}
 table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}th,td{border:1px solid #d5dae3;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f1f3f8}
