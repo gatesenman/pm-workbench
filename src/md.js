@@ -10,8 +10,8 @@ export function renderMd(src = '', opt = {}) {
     const l = lines[i];
     if (l.startsWith('```')) { let b = []; i++; while (i < lines.length && !lines[i].startsWith('```')) b.push(lines[i++]); i++; html += `<pre>${esc(b.join('\n'))}</pre>`; continue; }
     if (/^\|/.test(l)) { const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
-      const cells = (r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-      const body = rows.filter((r, k) => k !== 1 || !/^\|[\s\-:|]+\|$/.test(r));
+      const cells = (r) => r.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+      const body = rows.filter((r, k) => k !== 1 || !/^\|[\s\-:|]+\|\s*$/.test(r));
       html += '<table><thead><tr>' + cells(body[0]).map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' + body.slice(1).map((r) => '<tr>' + cells(r).map((c) => `<td${VC[c] ? ` class="v-${VC[c]}"` : ''}>${VC[c] ? BADGE[VC[c]] : ''}${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>'; continue; }
     const w = l.match(/^\[\[wireframe:(\w+)\]\]$/); if (w) { html += `<div class="wf" data-wf="${w[1]}">${opt.wire ? opt.wire(w[1]) : ''}</div>`; i++; continue; }
     const h = l.match(/^(#{1,4})\s+(.*)/); if (h) { html += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; i++; continue; }
