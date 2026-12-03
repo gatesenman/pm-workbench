@@ -256,14 +256,14 @@ function genTest(p, up, fb) {
 export function evaluate(p) {
   const stories = p.outputs.story?.data?.stories || []; const cases = p.outputs.test?.data?.cases || []; const runs = p.testRuns || {}; const tasks = p.tasks || [];
   return stories.map((s) => {
-    const cs = cases.filter((c) => c.story === s.id); const covered = s.ac.every((_, j) => cs.some((c) => c.ac === j + 1));
+    const cs = cases.filter((c) => c.story === s.id); const acs = Array.isArray(s.ac) ? s.ac : []; const covered = acs.length > 0 && acs.every((_, j) => cs.some((c) => c.ac === j + 1)); // 无验收标准/无用例不得视为已覆盖
     const res = cs.map((c) => runs[c.id]?.result || 'pending'); const tk = tasks.filter((t) => t.story === s.id); const tdone = tk.filter((t) => t.status === 'done').length;
     let verdict = 'pass', reason = '验收标准全部覆盖，用例全部通过，开发任务全部完成';
-    if (!covered) { verdict = 'fail'; reason = '存在未被用例覆盖的验收标准'; }
+    if (!covered) { verdict = 'fail'; reason = acs.length ? '存在未被用例覆盖的验收标准' : '故事缺少验收标准，无法验收'; }
     else if (res.includes('fail')) { verdict = 'fail'; reason = `失败用例：${cs.filter((c) => runs[c.id]?.result === 'fail').map((c) => c.id).join('、')}`; }
     else if (res.includes('pending')) { verdict = 'pending'; reason = `${res.filter((r) => r === 'pending').length} 条用例未执行`; }
     else if (tdone < tk.length) { verdict = 'pending'; reason = `开发任务完成 ${tdone}/${tk.length}`; }
-    return { id: s.id, want: s.want, ac: s.ac.length, cases: cs.map((c) => c.id), passed: res.filter((r) => r === 'pass').length, tasks: `${tdone}/${tk.length}`, verdict, reason };
+    return { id: s.id, want: s.want, ac: acs.length, cases: cs.map((c) => c.id), passed: res.filter((r) => r === 'pass').length, tasks: `${tdone}/${tk.length}`, verdict, reason };
   });
 }
 const VERDICT = { pass: '通过', fail: '不通过', pending: '待定' };
