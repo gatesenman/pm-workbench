@@ -1,22 +1,25 @@
 import { AGENTS, evaluate } from './agents.js';
 import { renderMd } from './md.js';
 import { wireframeSvg } from './wireframe.js';
+const escHtml = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Markdown 表格单元格：管道符转义、换行折叠，避免用户输入撕裂表格
+const cell = (v) => String(v ?? '').replace(/\|/g, '\\|').replace(/\s*\n+\s*/g, ' ');
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('zh-CN', { hour12: false }) : '—');
 
 export function buildReportMd(p) {
   const s = p.signoff; const runs = p.testRuns || {}; const cases = p.outputs.test?.data?.cases || [];
   const parts = [`# ${p.name} · 项目全流程报告\n\n> 需求：${p.requirement}\n\n- 生成时间：${fmt(new Date().toISOString())}\n- 流水线：${AGENTS.map((a) => `${a.name}（${p.outputs[a.id] ? '已完成' : '未运行'}）`).join(' > ')}\n- 验收签核：${s ? `**${s.decision}** · ${s.signer} · ${fmt(s.at)}${s.comment ? ' · ' + s.comment : ''}` : '未签核'}\n`];
   AGENTS.forEach((a, i) => { const o = p.outputs[a.id]; if (!o) return; parts.push(`\n---\n\n<!-- ${i + 1}. ${a.name} · ${o.mode === 'llm' ? 'LLM' : '模板'} · v${(p.versions?.[a.id] || []).length} -->\n` + o.md.replace(/^# /m, `# ${i + 1}. `)); });
-  if (cases.length) parts.push(`\n---\n\n# 测试执行记录\n| 用例 | 标题 | 结果 | 备注 | 执行时间 |\n|---|---|---|---|---|\n${cases.map((c) => `| ${c.id} | ${c.title} | ${{ pass: '通过', fail: '失败' }[runs[c.id]?.result] || '未执行'} | ${runs[c.id]?.note || ''} | ${runs[c.id]?.at ? fmt(runs[c.id].at) : ''} |`).join('\n')}\n`);
-  if (p.tasks?.length) parts.push(`\n# 看板快照\n| 任务 | 标题 | 状态 |\n|---|---|---|\n${p.tasks.map((t) => `| ${t.id} | ${t.title} | ${{ todo: '待办', doing: '进行中', testing: '测试中', done: '已完成' }[t.status]} |`).join('\n')}\n`);
-  if (s) parts.push(`\n# 验收签核\n| 项 | 内容 |\n|---|---|\n| 结论 | **${s.decision}** |\n| 签核人 | ${s.signer} |\n| 时间 | ${fmt(s.at)} |\n| 意见 | ${s.comment || '—'} |\n| 签核时状态 | ${s.snapshot} |\n`);
+  if (cases.length) parts.push(`\n---\n\n# 测试执行记录\n| 用例 | 标题 | 结果 | 备注 | 执行时间 |\n|---|---|---|---|---|\n${cases.map((c) => `| ${cell(c.id)} | ${cell(c.title)} | ${{ pass: '通过', fail: '失败' }[runs[c.id]?.result] || '未执行'} | ${cell(runs[c.id]?.note)} | ${runs[c.id]?.at ? fmt(runs[c.id].at) : ''} |`).join('\n')}\n`);
+  if (p.tasks?.length) parts.push(`\n# 看板快照\n| 任务 | 标题 | 状态 |\n|---|---|---|\n${p.tasks.map((t) => `| ${cell(t.id)} | ${cell(t.title)} | ${{ todo: '待办', doing: '进行中', testing: '测试中', done: '已完成' }[t.status] || cell(t.status || '—')} |`).join('\n')}\n`);
+  if (s) parts.push(`\n# 验收签核\n| 项 | 内容 |\n|---|---|\n| 结论 | **${cell(s.decision)}** |\n| 签核人 | ${cell(s.signer)} |\n| 时间 | ${fmt(s.at)} |\n| 意见 | ${cell(s.comment) || '—'} |\n| 签核时状态 | ${cell(s.snapshot)} |\n`);
   return parts.join('\n');
 }
 
 export function buildReportHtml(p) {
   const pages = Object.fromEntries((p.outputs.design?.data?.pages || []).map((x) => [x.id, x]));
   const body = renderMd(buildReportMd(p), { wire: (id) => (pages[id] ? wireframeSvg(pages[id], p.name) : '') });
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${p.name} · 项目全流程报告</title><style>
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escHtml(p.name)} · 项目全流程报告</title><style>
 body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;max-width:1000px;margin:30px auto;padding:0 24px;color:#1d2330;line-height:1.7;font-size:14px}
 h1{border-bottom:2px solid #6c8cff;padding-bottom:6px;margin-top:36px}h2{color:#4a6cf7;margin-top:24px}table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0;page-break-inside:auto}
 th,td{border:1px solid #d5dae3;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f1f3f8}pre{background:#f5f6f9;padding:10px;border-radius:6px;font-size:12px;overflow:auto}
@@ -61,7 +64,7 @@ export function buildMeetingPackMd(p) {
 
 export function buildMeetingPackHtml(p) {
   const body = renderMd(buildMeetingPackMd(p), {});
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${p.name} · 上会包</title><style>
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escHtml(p.name)} · 上会包</title><style>
 body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;max-width:960px;margin:28px auto;padding:0 22px;color:#1d2330;line-height:1.7;font-size:14px}
 h1{border-bottom:2px solid #6c8cff;padding-bottom:6px;margin-top:32px}h2{color:#4a6cf7;margin-top:22px}
 table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}th,td{border:1px solid #d5dae3;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f1f3f8}

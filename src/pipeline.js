@@ -15,10 +15,29 @@ const cell = (x) => String(x ?? '').replace(/\|/g, '/').replace(/\n+/g, ' ');
 
 /** 从模型输出中提取 JSON：去围栏 → 截取最外层对象 → 直接解析 → jsonrepair 修复 */
 export function extractJson(txt) {
-  let t = String(txt || '').replace(/^\uFEFF/, '').replace(/```(?:json|JSON)?/g, '').trim();
+  const raw = String(txt || '').replace(/^\uFEFF/, '');
+  // 1) 逐个 { 起点做「字符串感知」的括号配对，取第一个能直接解析的完整对象：
+  //    前后的说明文字里出现 {…} 或围栏标记都不会干扰
+  for (let a = raw.indexOf('{'); a >= 0; a = raw.indexOf('{', a + 1)) {
+    const end = balancedEnd(raw, a);
+    if (end < 0) continue;
+    try { const v = JSON.parse(raw.slice(a, end + 1)); if (v && typeof v === 'object') return v; } catch { /* 试下一个起点 */ }
+  }
+  // 2) 兜底：去围栏 → 截取最外层 → jsonrepair（截断/单引号等损坏输出）
+  let t = raw.replace(/```(?:json|JSON)?/g, '').trim();
   const a = t.indexOf('{'); if (a < 0) throw new Error('输出中未找到 JSON 对象');
   const b = t.lastIndexOf('}'); t = b > a ? t.slice(a, b + 1) : t.slice(a);
   try { return JSON.parse(t); } catch { try { return JSON.parse(jsonrepair(t)); } catch (e) { throw new Error('JSON 无法解析/修复：' + e.message.slice(0, 80)); } }
+}
+
+function balancedEnd(s, start) {
+  let depth = 0, inStr = false;
+  for (let i = start; i < s.length; i++) {
+    const ch = s[i];
+    if (inStr) { if (ch === '\\') i++; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true; else if (ch === '{') depth++; else if (ch === '}' && --depth === 0) return i;
+  }
+  return -1;
 }
 
 // ---------------- 提示词 ----------------

@@ -31,18 +31,19 @@ export const GENERIC = { id: 'generic', name: '通用互联网产品',
   metrics: ['DAU/MAU', '新用户激活率', '7 日留存', '核心功能使用率'], compliance: '个人信息保护法 (PIPL)、数据安全' };
 
 export function detectDomain(text) {
-  const t = String(text || '');
+  const t = String(text || '').toLowerCase(); // 英文关键词（SKU / App 等）大小写不敏感
   let best = GENERIC, score = 0;
   for (const d of DOMAINS) {
     let s = 0;
-    for (const k of d.kw) {
+    for (const kw of d.kw) {
+      const k = kw.toLowerCase();
       if (!t.includes(k)) continue;
       s += k.length >= 3 ? 2 : 1; // 长词加权
       // 出现次数加成（最多 +2）
       let i = 0, c = 0; while ((i = t.indexOf(k, i)) >= 0 && c < 2) { c++; i += k.length; s += 0.5; }
     }
     // 竞品名命中强加权
-    for (const c of (d.competitors || [])) if (t.includes(c[0])) s += 3;
+    for (const c of (d.competitors || [])) if (t.includes(c[0].toLowerCase())) s += 3;
     if (s > score) { score = s; best = d; }
   }
   return best;
